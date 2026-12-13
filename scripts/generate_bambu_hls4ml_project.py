@@ -21,7 +21,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--hls4ml-root",
         type=Path,
-        default=Path("/home/brend/hls4ml-dev/hls4ml-bambu/hls4ml"),
+        required=True,
         help="Checkout containing the hls4ml package with the Bambu backend",
     )
     parser.add_argument("--project-name", default="myproject")

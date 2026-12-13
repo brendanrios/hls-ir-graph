@@ -61,41 +61,4 @@ The remaining flags have explicit roles:
 | `-Xclang -no-opaque-pointers` | LLVM-16 ProGraML's typed-pointer contract |
 | `-Wno-unknown-pragmas` | Requests are captured separately, not interpreted by portable Clang |
 
-The previous `-O2`, explicit `__NO_INLINE__` (already defined at `-O0`), forced
-inlining, vectorization/unrolling controls, builtin-memory suppression, stack
-protector, and `__cxa_atexit` flag overrides have been removed. Preprocessing and
-emission use the same language/arithmetic policy; include paths/macros are only
-needed in preprocessing. Template-depth applies only to compilation.
-
-This changes the graph representation intentionally. It does not make portable
-LLVM Bambu-internal IR. Existing weight-initializer removal/static-initializer
-collapse policies have not been changed by this work.
-
-## Bounded validation (2026-08-31)
-
-One recovered model from each user-selected archive was used; no archive-wide
-compilation, dataset modification, or synthesis was performed.
-
-| Model family / source ID | Mapped AC records | Graph nodes | Graph edges |
-| --- | ---: | ---: | ---: |
-| 2layer / `0162624c-ca32-4e05-a8be-48c9d355ef4b` | 12/12 | 2,632 | 5,482 |
-| conv2d / `00dc820c-b275-4dcd-b439-64e13df52c55` | 137/137 | 35,495 | 74,619 |
-
-Both modules pass `llvm-as-16`, ProGraML extraction, and inference-mode tensor
-construction. The tensorizer now recognizes AC integer/storage templates,
-channel/fifo payloads, and debug unsigned array dimensions (`32U`), using schema
-version 3 without changing vector dimensions.
-
-The 2layer graph has no unknown type embeddings. Conv2d retains generic embeddings
-for five custom `exponent_scale*_t` record families, function-pointer types, and
-six anonymous-aggregate nodes containing an AC pointer plus an integer. The AC
-field's full name is present, but the aggregate is not falsely labeled as one
-fixed-point scalar. All mapped identified AC record spellings are recognized.
-Including AC-containing stream/array wrappers, conv2d has 165 recognized mapped
-record spellings; the 137 count above counts the AC library records themselves.
-
-Validation artifacts are under `/tmp/hls-debug-types-{2layer,conv2d}/graph-artifacts`;
-the combined tensorization summary is `/tmp/hls-debug-types-validation.json`.
-These are local temporary artifacts, not versioned fixtures or universal coverage
-claims. Synthetic tests cover conflicts, missing metadata, fragments, transparent
-constant storage, duplicate spellings, token boundaries, and real Clang emission.
+Portable LLVM is not Bambu-internal IR.

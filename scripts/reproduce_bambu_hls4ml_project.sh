@@ -4,12 +4,11 @@ set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 archive_project="${1:?usage: $0 ARCHIVE_PROJECT [OUTPUT_DIR]}"
 run_dir="${2:-$(mktemp -d /tmp/hls4ml-bambu-project.XXXXXX)}"
-hls4ml_root="${HLS4ML_ROOT:-/home/brend/hls4ml-dev/hls4ml-bambu/hls4ml}"
+hls4ml_root="${HLS4ML_ROOT:?Set HLS4ML_ROOT to a Bambu-enabled hls4ml checkout}"
 
 mkdir -p "$run_dir"
 
-/home/brend/anaconda3/bin/conda run -n bambu-env --no-capture-output \
-  python "$repo_dir/scripts/generate_bambu_hls4ml_project.py" \
+"${BAMBU_PYTHON:-python}" "$repo_dir/scripts/generate_bambu_hls4ml_project.py" \
   "$archive_project" "$run_dir" --hls4ml-root "$hls4ml_root"
 
 clang="${BAMBU_CLANG:-/usr/bin/clang-16}"
@@ -18,8 +17,7 @@ if [[ -n "${BAMBU_ROOT:-}" && -z "${BAMBU_CLANG:-}" ]]; then
 fi
 
 PYTHONPATH="$repo_dir/src" \
-  /home/brend/anaconda3/bin/conda run -n pipeline-env --no-capture-output \
-  python -m hls_ir_graph \
+  "${GRAPH_PYTHON:-python}" -m hls_ir_graph \
   "$run_dir/hls4ml-project" "$run_dir/graph-artifacts" \
   --backend bambu --clang "$clang"
 

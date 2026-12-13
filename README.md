@@ -33,14 +33,9 @@ post-frontend LLVM processing without coupling it to graph serialization.
 Dataset ingestion belongs in `wa-hls4ml-ingest`; training and augmentation
 belong in `hls-surrogate-lab`.
 
-Configured compiler/IR transforms are registered under `transforms/` and saved
-in provenance; see [docs/EXTENDING.md](docs/EXTENDING.md). A reproducible Bambu
-hls4ml generation and preprocessing smoke test is provided by
-`scripts/reproduce_bambu_preprocessing.sh` and documented in
-[docs/BAMBU_PREPROCESSING_SMOKE_TEST.md](docs/BAMBU_PREPROCESSING_SMOKE_TEST.md).
-Recovery from an archived hls4ml YAML/model pair is provided by
-`scripts/reproduce_bambu_hls4ml_project.sh`; see
-[docs/BAMBU_HLS4ML_RECOVERY.md](docs/BAMBU_HLS4ML_RECOVERY.md).
+The [artifact contract](docs/ARTIFACT_CONTRACT.md) and [pragma schema](docs/PRAGMA_SCHEMA.md) describe the outputs. For backend and transform extensions, see [extension points](docs/EXTENDING.md).
+
+For an hls4ml Bambu smoke project, run `scripts/reproduce_bambu_preprocessing.sh`. To regenerate a project from a retained model bundle, set `HLS4ML_ROOT` to a Bambu-enabled hls4ml checkout and run `scripts/reproduce_bambu_hls4ml_project.sh ARCHIVE_PROJECT`. Both scripts accept `BAMBU_PYTHON` and `GRAPH_PYTHON` interpreter overrides.
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
