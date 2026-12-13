@@ -173,9 +173,7 @@ block CFG edges, and bidirectional block/instruction membership, then attaches
 the pragma to the matched block. Target-free directives without exact
 loop-label evidence attach to the function's LLVM entry block as a clearly
 marked coarse scope.
-Unresolved target-bearing records do not fall back to an unrelated entry. See
-[`LOOP_PRAGMA_SCOPE_DIAGNOSIS.md`](LOOP_PRAGMA_SCOPE_DIAGNOSIS.md) for the
-source-to-LLVM-to-graph trace and motivation.
+Unresolved target-bearing records do not fall back to an unrelated entry..
 
 A dump record with no usable function or target anchor is not made into a
 model node. It is preserved in
