@@ -146,6 +146,3 @@ class BambuFrontend:
             "LLVM record names recovered from debug metadata before optimization",
             type_table=type_table, debug_llvm=debug_llvm,
         )
-
-
-_bambu_args = bambu_args

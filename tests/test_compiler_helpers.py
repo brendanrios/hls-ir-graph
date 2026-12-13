@@ -5,16 +5,16 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from hls_ir_graph.frontends.common import (
-    _collapse_static_initializers,
-    _compact_zero_weight_initializers,
-    _failure_detail,
-    _remove_generated_weight_initializers,
-    _strip_nonsemantic_metadata,
+    collapse_static_initializers,
+    compact_zero_weight_initializers,
+    failure_detail,
+    remove_generated_weight_initializers,
+    strip_nonsemantic_metadata,
 )
 from hls_ir_graph.frontends.vitis import (
-    _prepare_vitis_preprocessed,
-    _remove_unsupported_resource_pragmas,
-    _vitis_compiler_version,
+    prepare_vitis_preprocessed,
+    remove_unsupported_resource_pragmas,
+    vitis_compiler_version,
 )
 
 
@@ -25,7 +25,7 @@ class CompilerHelperTests(unittest.TestCase):
             "source.cpp:20:2: warning: pragma dump one\n"
             "source.cpp:30:2: warning: pragma dump two\n"
         )
-        detail = _failure_detail(output)
+        detail = failure_detail(output)
         self.assertIn("error: no template named 'Missing'", detail)
         self.assertNotIn("pragma dump", detail)
 
@@ -38,7 +38,7 @@ class CompilerHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "source.cpp"
             path.write_text(source)
-            self.assertEqual(_remove_unsupported_resource_pragmas(path), 1)
+            self.assertEqual(remove_unsupported_resource_pragmas(path), 1)
             cleaned = path.read_text()
             self.assertIn("#pragma HLS PIPELINE", cleaned)
             self.assertNotIn("ROM_nP_BRAM", cleaned)
@@ -51,7 +51,7 @@ class CompilerHelperTests(unittest.TestCase):
             "entry:\n  call void @expensive()\n  ret void\n}\n"
             "define void @kernel() {\nentry:\n  ret void\n}\n"
         )
-        collapsed = _collapse_static_initializers(ir)
+        collapsed = collapse_static_initializers(ir)
         self.assertNotIn("@expensive", collapsed)
         self.assertIn("define void @kernel()", collapsed)
 
@@ -66,7 +66,7 @@ class CompilerHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "source.pp.cpp"
             path.write_text(source)
-            self.assertEqual(_remove_generated_weight_initializers(path), 2)
+            self.assertEqual(remove_generated_weight_initializers(path), 2)
             cleaned = path.read_text()
         self.assertIn("weight2_t w2[3];", cleaned)
         self.assertIn("scale_t s2[2];", cleaned)
@@ -81,19 +81,19 @@ class CompilerHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "source.pp.cpp"
             path.write_text(source)
-            self.assertEqual(_prepare_vitis_preprocessed(path), (1, 1))
+            self.assertEqual(prepare_vitis_preprocessed(path), (1, 1))
             cleaned = path.read_text()
         self.assertNotIn("ROM_nP_BRAM", cleaned)
         self.assertIn("weight2_t w2[2];", cleaned)
 
     def test_vitis_version_probe_uses_runtime_environment_and_is_cached(self):
-        _vitis_compiler_version.cache_clear()
+        vitis_compiler_version.cache_clear()
         result = SimpleNamespace(stdout="AMD/Xilinx clang version 16.0.6\n")
         with patch(
             "hls_ir_graph.frontends.vitis.subprocess.run", return_value=result
         ) as run:
-            first = _vitis_compiler_version("/tools/clang", "/opt/Vitis")
-            second = _vitis_compiler_version("/tools/clang", "/opt/Vitis")
+            first = vitis_compiler_version("/tools/clang", "/opt/Vitis")
+            second = vitis_compiler_version("/tools/clang", "/opt/Vitis")
         self.assertEqual(first, "AMD/Xilinx clang version 16.0.6")
         self.assertEqual(second, first)
         self.assertEqual(run.call_count, 1)
@@ -102,12 +102,12 @@ class CompilerHelperTests(unittest.TestCase):
                 "/opt/Vitis/lib/lnx64.o"
             )
         )
-        _vitis_compiler_version.cache_clear()
+        vitis_compiler_version.cache_clear()
 
     def test_strips_metadata_but_keeps_instruction(self):
         ir = "  %1 = add i32 %a, %b, !dbg !12\n!12 = !{}\n"
         self.assertEqual(
-            _strip_nonsemantic_metadata(ir),
+            strip_nonsemantic_metadata(ir),
             "  %1 = add i32 %a, %b\n",
         )
 
@@ -118,7 +118,7 @@ class CompilerHelperTests(unittest.TestCase):
             '{ i10 0, [6 x i8] undef }]\n'
             '@lookup = dso_local global [2 x i8] [i8 4, i8 5]\n'
         )
-        compacted = _compact_zero_weight_initializers(ir, {"w2"})
+        compacted = compact_zero_weight_initializers(ir, {"w2"})
         self.assertIn("@w2 = dso_local global [3 x { i10, [6 x i8] }] zeroinitializer", compacted)
         self.assertIn("@lookup = dso_local global [2 x i8] [i8 4, i8 5]", compacted)
 

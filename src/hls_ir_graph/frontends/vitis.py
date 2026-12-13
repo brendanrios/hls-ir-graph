@@ -136,10 +136,3 @@ class VitisFrontend:
             "compiler_reported", "backend_frontend",
             vitis_compiler_version(str(clang), config.vitis.root),
         )
-
-
-_remove_unsupported_resource_pragmas = remove_unsupported_resource_pragmas
-_prepare_vitis_preprocessed = prepare_vitis_preprocessed
-_vitis_env = vitis_env
-_vitis_args = vitis_args
-_vitis_compiler_version = vitis_compiler_version

@@ -5,7 +5,7 @@ from pathlib import Path
 from hls_ir_graph.config import PreprocessConfig
 
 from hls_ir_graph.frontends.bambu import (
-    _bambu_args,
+    bambu_args,
     extract_source_directives,
 )
 from hls_ir_graph.frontends.vitis import vitis_args
@@ -35,9 +35,9 @@ class ProjectPreprocessorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             project = Path(temp)
             with self.assertRaises(FileNotFoundError):
-                _bambu_args(project)
+                bambu_args(project)
             (project / "firmware/ac_types").mkdir(parents=True)
-            args = _bambu_args(project)
+            args = bambu_args(project)
 
         self.assertIn("-D__SYNTHESIS__", args)
         self.assertIn("-D__BAMBU__", args)

@@ -141,11 +141,3 @@ def strip_nonsemantic_metadata(ir: str) -> str:
     )
     ir = re.sub(r"^declare void @llvm\.dbg\.[^\n]*\n", "", ir, flags=re.MULTILINE)
     return re.sub(r"^!.*(?:\n|$)", "", ir, flags=re.MULTILINE)
-
-
-# Compatibility aliases retained for migrated tests and downstream callers.
-_failure_detail = failure_detail
-_remove_generated_weight_initializers = remove_generated_weight_initializers
-_compact_zero_weight_initializers = compact_zero_weight_initializers
-_collapse_static_initializers = collapse_static_initializers
-_strip_nonsemantic_metadata = strip_nonsemantic_metadata

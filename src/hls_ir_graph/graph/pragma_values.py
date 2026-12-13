@@ -11,9 +11,9 @@ import subprocess
 import tempfile
 
 from ..frontends.vitis import (
-    _prepare_vitis_preprocessed,
-    _vitis_args,
-    _vitis_env,
+    prepare_vitis_preprocessed,
+    vitis_args,
+    vitis_env,
 )
 from ..config import PreprocessConfig
 
@@ -204,8 +204,8 @@ def _compile_requests(
         for index, request in enumerate(requests)
     )
     wrapper_text = "".join(f'#include "{header}"\n' for header in headers) + probes
-    args = _vitis_args(project_dir, cfg)
-    env = _vitis_env(cfg)
+    args = vitis_args(project_dir, cfg)
+    env = vitis_env(cfg)
     with tempfile.TemporaryDirectory(prefix="vitis-pragma-values-") as temp:
         work = Path(temp)
         wrapper = work / "pragma_values.cpp"
@@ -234,7 +234,7 @@ def _compile_requests(
                 "pragma value preprocessing failed: "
                 + " ".join(preprocess.stderr.strip().split())[-1000:]
             )
-        _prepare_vitis_preprocessed(preprocessed)
+        prepare_vitis_preprocessed(preprocessed)
 
         compile_result = subprocess.run(
             [
