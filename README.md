@@ -43,6 +43,5 @@ Recovery from an archived hls4ml YAML/model pair is provided by
 [docs/BAMBU_HLS4ML_RECOVERY.md](docs/BAMBU_HLS4ML_RECOVERY.md).
 
 ```bash
-PYTHONPATH=src /home/brend/anaconda3/bin/conda run -n pipeline-env \
-  --no-capture-output python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```

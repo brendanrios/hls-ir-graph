@@ -33,7 +33,6 @@ The reusable project-only command is:
 
 ```bash
 PYTHONPATH=src \
-/home/brend/anaconda3/bin/conda run -n pipeline-env --no-capture-output \
 python -m hls_ir_graph \
   /path/to/written/project /path/to/artifacts \
   --backend bambu --clang /usr/bin/clang-16

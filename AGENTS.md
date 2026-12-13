@@ -29,6 +29,5 @@ training-neutral.
 
 ## Testing
 
-Use `/home/brend/anaconda3/bin/conda run -n pipeline-env --no-capture-output
-python -m unittest discover -s tests -v`. Use small temporary projects only;
+Use `python -m unittest discover -s tests -v`. Use small temporary projects only;
 do not synthesize or download datasets in unit tests.
